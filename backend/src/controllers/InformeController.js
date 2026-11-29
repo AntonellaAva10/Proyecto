@@ -4,59 +4,96 @@ const Servicio = require("../models/Servicio.js");
 const Tecnico = require("../models/Tecnico.js");
 
 InformeController.getInformes = async (req, res) => {
-  try {
-    const informes = await Informe.findAll({
-      where: { activo: 0 },
-      include: [
-        {
-          model: Servicio,
-          as: "servicio",
-          attributes: ["id_servicio", "fecha_inicio"],
-        },
-        {
-          model: Tecnico,
-          as: "tecnico",
-          attributes: ["id_tecnico", "nombre", "apellido"],
-        },
-      ],
-    });
+    try {
+        const informes = await Informe.findAll({
+            where: { activo: 0 },
+            include: [
+                {
+                    model: Servicio,
+                    as: "servicio",
+                    required: false,
+                    attributes: [
+                        "id_servicio",
+                        "fecha_inicio",
+                        "fecha_fin",
+                        "maquina_id",
+                        "tecnico_asignado",
+                    ],
+                },
+                {
+                    model: Tecnico,
+                    as: "tecnico",
+                    required: false,
+                    attributes: [
+                        "id_tecnico",
+                        "nombre",
+                        "apellido",
+                    ],
+                },
+            ],
+            order: [["fecha_creacion", "DESC"]],
+        });
 
-    // Siempre devolver 200 y un array
-    res.status(200).json(informes);
-  } catch (error) {
-    console.error("Error al obtener informes:", error);
-    res.status(500).json({ error: "Error al obtener informes" });
-  }
+        res.status(200).json(informes);
+
+    } catch (error) {
+        console.error("Error al obtener informes:", error);
+        res.status(500).json({
+            error: "Error al obtener informes",
+        });
+    }
 };
 
+
 InformeController.getInformeById = async (req, res) => {
-  try {
-    const { id } = req.params;
-    const informe = await Informe.findOne({
-      where: { id_informe: id, activo: 0 },
-      include: [
-        {
-          model: Servicio,
-          as: "servicio",
-          attributes: ["id_servicio", "fecha_inicio"],
-        },
-        {
-          model: Tecnico,
-          as: "tecnico",
-          attributes: ["id_tecnico", "nombre", "apellido"],
-        },
-      ],
-    });
+    try {
+        const { id } = req.params;
 
-    if (!informe) {
-      return res.status(404).json({ error: "Informe no encontrado" });
+        const informe = await Informe.findOne({
+            where: {
+                id_informe: id,
+                activo: 0,
+            },
+            include: [
+                {
+                    model: Servicio,
+                    as: "servicio",
+                    required: false,
+                    attributes: [
+                        "id_servicio",
+                        "fecha_inicio",
+                        "fecha_fin",
+                        "maquina_id",
+                        "tecnico_asignado",
+                    ],
+                },
+                {
+                    model: Tecnico,
+                    as: "tecnico",
+                    required: false,
+                    attributes: [
+                        "id_tecnico",
+                        "nombre",
+                        "apellido",
+                    ],
+                },
+            ],
+        });
+
+        if (!informe) {
+            return res.status(404).json({
+                error: "Informe no encontrado",
+            });
+        }
+
+        res.status(200).json(informe);
+
+    } catch (error) {
+        console.error("Error al obtener informe:", error);
+        res.status(500).json({
+            error: "Error al obtener informe",
+        });
     }
-
-    res.status(200).json(informe);
-  } catch (error) {
-    console.error("Error al obtener informe:", error);
-    res.status(500).json({ error: "Error al obtener informe" });
-  }
 };
 
 InformeController.createInforme = async (req, res) => {

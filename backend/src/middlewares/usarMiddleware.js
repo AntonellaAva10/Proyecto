@@ -1,4 +1,5 @@
 const jwt = require("jsonwebtoken");
+
 const userMiddleware = (req, res, next) => {
   try {
     let token = req.header("authorization");
@@ -18,4 +19,18 @@ const userMiddleware = (req, res, next) => {
     res.sendStatus(409);
   }
 };
+/*
+const authMiddleware = (req, res, next) => {
+  try {
+    let allowedRoles = ["admin", "tecnico", "usuario"];
+    if (!allowedRoles.includes(req.user.rol_id)) {
+      return res.status(403).json({ mensaje: "Acceso denegado" });
+    }
+    next();
+  } catch (error) {
+    console.log(error);
+    res.sendStatus(409);
+  }
+};
+*/
 module.exports = userMiddleware;

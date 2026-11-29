@@ -1,5 +1,6 @@
 const { DataTypes, Model } = require("sequelize");
 const { con_sequelize } = require("../database/db");
+const Rol = require("./Rol");
 
 class Usuario extends Model {}
 
@@ -22,9 +23,16 @@ Usuario.init(
       type: DataTypes.STRING(100),
       allowNull: false,
     },
-    rol: {
-      type: DataTypes.STRING(100),
+    rol_id: {
+      type: DataTypes.INTEGER(100),
       allowNull: false,
+      defaultValue: 1,
+      references: {
+        model: Rol,
+        key: "id_rol",
+      },
+      onUpdate: "CASCADE",
+      onDelete: "RESTRICT",
     },
     fecha_creacion: {
       type: DataTypes.DATEONLY,
@@ -40,6 +48,10 @@ Usuario.init(
       type: DataTypes.INTEGER,
       defaultValue: 0,
     },
+    first_entry: {
+      type: DataTypes.INTEGER,
+      defaultValue: 0,
+    },
   },
   {
     sequelize: con_sequelize,
@@ -48,5 +60,8 @@ Usuario.init(
     timestamps: false,
   }
 );
+
+Usuario.belongsTo(Rol, { foreignKey: "rol_id", as: "rol", });
+Rol.hasMany(Usuario, { foreignKey: "rol_id", as: "usuarios", });
 
 module.exports = Usuario;

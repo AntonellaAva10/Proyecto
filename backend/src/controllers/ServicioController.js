@@ -19,7 +19,12 @@ ServicioController.getServicios = async (req, res) => {
         {
           model: Presupuesto,
           as: "presupuesto",
-          attributes: ["id_presupuesto", "detalle"],
+          attributes: [
+              "id_presupuesto",
+              "detalle",
+              "costo_total",
+              "cliente_id",
+          ],
         },
       ],
     });
@@ -91,7 +96,12 @@ ServicioController.getServicioById = async (req, res) => {
         {
           model: Presupuesto,
           as: "presupuesto",
-          attributes: ["id_presupuesto", "detalle"],
+          attributes: [
+              "id_presupuesto",
+              "detalle",
+              "costo_total",
+              "cliente_id",
+          ],
         },
       ],
     });

@@ -1,6 +1,26 @@
 @urlocal = http://localhost:8000/api
 
-@token = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZF91c3VhcmlvIjoxLCJub21icmUiOiJBbnRvbmVsbGEiLCJpYXQiOjE3NjQyNzM5MzAsImV4cCI6MTc2NDI3NzUzMH0.gw-S-Eeauj7Ugjq0kaF_VOIYQ7eTRLwCjixH3ro3xHA
+@token = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJub21icmUiOiJhZG1pbiIsImVtYWlsIjoiYWRtaW5AZXhhbXBsZS5jb20iLCJyb2xfaWQiOjMsImlhdCI6MTc5NTczMDQ5MywiZXhwIjoxNzk1NzU5MjkzfQ.MnAWHFxCBpNJ0j42rfPG3sqrLpoTZMZTUmIXWOW_L9I
+
+########
+
+
+# @name login
+POST {{urlocal}}/usuario/login
+Content-Type: application/json
+
+{
+  "usuario": "antonellaavanzatti10@gmail.com",
+  "password": "anto123"
+}
+
+
+#######
+
+GET {{urlocal}}/permisos
+Authorization: Bearer {{login.response.body.token}}
+
+##########
 
 GET {{urlocal}}/clientes/1
 Content-Type: application/json
@@ -9,23 +29,33 @@ Authorization: Bearer {{token}}
 
 ##########
 
-POST {{urlocal}}/login
+POST {{urlocal}}/usuario/register
 Content-Type: application/json
 Accept: application/json
 
+{
+  "nombre": "alejo",
+  "email": "alejo@example.com",
+  "password": "alejo123",
+  "rol_id": 2
+}
+
+
+
 ##########
+
+
 
 POST {{urlocal}}/usuario/register
 Content-Type: application/json
 Accept: application/json
 
 {
-  
-  "email": "admin",
-  "password": "admin123",
-  "rol": "admin"
+  "nombre": "antonella",
+  "email": "antonellaavanzatti10@gmail.com",
+  "password": "anto123",
+  "rol_id": 1
 }
-
 
 
 ##########
@@ -35,8 +65,24 @@ Content-Type: application/json
 Accept: application/json
 
 { 
-  "email": "admin",
-  "password": "admin123",
-  "rol": "admin"
+  "usuario": "admin",
+  "password": "admin123"
 }
 
+##########
+
+
+
+POST {{urlocal}}/usuario/register
+Content-Type: application/json
+Accept: application/json
+
+{
+  "nombre": "admin",
+  "email": "admin@example.com",
+  "password": "admin123",
+  "rol_id": 3
+}
+
+
+##########

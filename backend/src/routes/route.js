@@ -10,6 +10,7 @@ const PresupuestoController = require("../controllers/PresupuestoController.js")
 const ServicioController = require("../controllers/ServicioController.js");
 const TecnicoController = require("../controllers/TecnicoController.js");
 const UsuarioController = require("../controllers/UsuarioController.js");
+const VentaController = require("../controllers/VentaController.js");
 
 // Clientes
 router.get("/clientes", userMiddleware, ClienteController.getClientes);
@@ -23,7 +24,15 @@ router.post("/maquinas", userMiddleware, MaquinaController.createMaquinas);
 router.delete("/maquinas/:id", MaquinaController.deleteMaquina);
 router.get("/maquinas/:id", userMiddleware, MaquinaController.getMaquinaById);
 router.put("/maquinas/:id", userMiddleware, MaquinaController.updateMaquina);
-// Tecnico
+//* Tecnicos *
+
+// Primero las rutas específicas
+router.get(
+  "/tecnicos/usuarios-disponibles",
+  TecnicoController.getUsuariosDisponibles
+);
+
+// Después las rutas generales
 router.get("/tecnicos", TecnicoController.getTecnicos);
 router.get("/tecnicos/:id", TecnicoController.getTecnicoById);
 router.post("/tecnicos", TecnicoController.createTecnico);
@@ -48,8 +57,33 @@ router.post("/informes", InformeController.createInforme);
 router.put("/informes/:id", InformeController.updateInforme);
 router.delete("/informes/:id", InformeController.deleteInforme);
 //Usuario
+router.get("/usuarios", UsuarioController.getUsuarios);
+router.get("/usuarios/:id", UsuarioController.getUsuarioById);
 router.post("/usuario/register", UsuarioController.register);
+router.put("/usuarios/:id", UsuarioController.updateUsuario);
 router.post("/usuario/login", UsuarioController.login);
+//Venta de repuesto
+router.get("/ventas", VentaController.getVentas);
+router.get("/ventas/:id", VentaController.getVentaById);
+router.post("/ventas", VentaController.createVenta);
+router.put("/ventas/:id", VentaController.updateVenta);
+router.delete("/ventas/:id", VentaController.deleteVenta);
+//Facturas
+//* Facturas *
+router.get("/facturas", userMiddleware, FacturaController.getFacturas);
+router.get("/facturas/:id", userMiddleware, FacturaController.getFacturaById);
+router.post("/facturas", userMiddleware, FacturaController.createFactura);
+router.put("/facturas/:id", userMiddleware, FacturaController.updateFactura);
+router.delete("/facturas/:id", userMiddleware, FacturaController.deleteFactura);
+
+//prueba de endpoint para obtener permisos
+router.get("/permisos", userMiddleware, UsuarioController.obtenerPermisos);
+
+//prueba de endpoint para actualizar contraseña
+router.put("/usuarios/:id/password", UsuarioController.updatePassword);
+
+//prueba de endpoint para obtener usuario por id
+router.get("/usuarios/:id", userMiddleware, UsuarioController.getUsuarioById);
 
 // prueba de endpoint para logear
 router.post("/login", authController.login);

@@ -1,9 +1,12 @@
+
 "use client";
+
 import { useState } from "react";
 import { register } from "@/lib/Usuario";
 import { useRouter } from "next/navigation";
 
 export default function Register() {
+  const [nombre, setNombre] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -22,78 +25,122 @@ export default function Register() {
     }
 
     try {
-      const data = await register(email, password);
+      const data = await register(nombre, email, password);
       setSuccess(data.mensaje);
-      setTimeout(() => router.push("/login"), 2000);
+      setTimeout(() => router.push("/auth/login"), 2000);
     } catch (err) {
       console.error(err);
-      if (err.message.includes("409"))
+
+      if (err.message.includes("409")) {
         setError("Este email ya está registrado");
-      else setError(err.message || "Ocurrió un error al registrarse");
+      } else {
+        setError(err.message || "Ocurrió un error al registrarse");
+      }
     }
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-purple-100 to-pink-200">
-      <div className="bg-white rounded-2xl shadow-xl p-10 max-w-md w-full">
-        {/* Título */}
-        <h1 className="text-3xl font-extrabold text-center text-gray-900 mb-6 font-bold">
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-[var(--secondary)] to-[var(--active-bg)] transition-colors px-4 pt-24 pb-8">
+
+      <div className="bg-[var(--surface)] border border-[var(--border)] rounded-3xl shadow-xl p-6 max-w-md w-full transform transition-all duration-300 hover:scale-[1.01]">
+
+        <h1 className="text-3xl font-extrabold text-center text-[var(--brand)] mb-3">
           Crear Cuenta
         </h1>
-        <p className="text-center text-gray-800 mb-6 font-bold">
-          Completa los datos para registrarte
+
+        <p className="text-center text-[var(--foreground)] mb-5">
+          Solicitar el alta
         </p>
 
-        {/* Form */}
-        <form onSubmit={handleRegistro} className="space-y-5 font-bold">
-          <input
-            type="email"
-            placeholder="Email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
-            className="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-purple-400 font-bold text-gray-900 placeholder-gray-700"
-          />
-          <input
-            type="password"
-            placeholder="Contraseña"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            required
-            className="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-purple-400 font-bold text-gray-900 placeholder-gray-700"
-          />
-          <input
-            type="password"
-            placeholder="Confirmar Contraseña"
-            value={confirmPassword}
-            onChange={(e) => setConfirmPassword(e.target.value)}
-            required
-            className="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-purple-400 font-bold text-gray-900 placeholder-gray-700"
-          />
+        <form onSubmit={handleRegistro} className="space-y-3">
 
-          {/* Mensajes */}
-          {error && <p className="text-red-500 font-bold">{error}</p>}
-          {success && <p className="text-green-500 font-bold">{success}</p>}
+          <div>
+            <label className="block text-[var(--foreground)] font-medium mb-1">
+              Nombre
+            </label>
+            <input
+              type="text"
+              placeholder="Ingresa tu nombre"
+              value={nombre}
+              onChange={(e) => setNombre(e.target.value)}
+              required
+              className="w-full px-4 py-2 border border-[var(--border)] rounded-lg focus:ring-2 focus:ring-[var(--verde-medio)] focus:outline-none transition-all duration-200 placeholder-gray-400 text-[var(--foreground)]"
+            />
+          </div>
 
-          {/* Botón */}
+          <div>
+            <label className="block text-[var(--foreground)] font-medium mb-1">
+              Correo Electrónico
+            </label>
+            <input
+              type="email"
+              placeholder="Ingresa tu correo"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
+              className="w-full px-4 py-2 border border-[var(--border)] rounded-lg focus:ring-2 focus:ring-[var(--verde-medio)] focus:outline-none transition-all duration-200 placeholder-gray-400 text-[var(--foreground)]"
+            />
+          </div>
+
+          <div>
+            <label className="block text-[var(--foreground)] font-medium mb-1">
+              Contraseña
+            </label>
+            <input
+              type="password"
+              placeholder="Ingresa tu contraseña"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+              className="w-full px-4 py-2 border border-[var(--border)] rounded-lg focus:ring-2 focus:ring-[var(--verde-medio)] focus:outline-none transition-all duration-200 placeholder-gray-400 text-[var(--foreground)]"
+            />
+          </div>
+
+          <div>
+            <label className="block text-[var(--foreground)] font-medium mb-1">
+              Confirmar Contraseña
+            </label>
+            <input
+              type="password"
+              placeholder="Confirma tu contraseña"
+              value={confirmPassword}
+              onChange={(e) => setConfirmPassword(e.target.value)}
+              required
+              className="w-full px-4 py-2 border border-[var(--border)] rounded-lg focus:ring-2 focus:ring-[var(--verde-medio)] focus:outline-none transition-all duration-200 placeholder-gray-400 text-[var(--foreground)]"
+            />
+          </div>
+
+          {error && (
+            <p className="text-[var(--danger-text)] text-sm">
+              {error}
+            </p>
+          )}
+
+          {success && (
+            <p className="text-green-600 text-sm">
+              {success}
+            </p>
+          )}
+
           <button
             type="submit"
-            className="w-full bg-purple-600 text-white py-2 rounded-lg hover:bg-purple-700 transition font-bold"
+            className="w-full bg-[var(--verde-oscuro)] text-white py-2 rounded-lg font-semibold hover:bg-[var(--primary-hover)] transition-colors duration-200 shadow-md"
           >
             Registrarse
           </button>
+
         </form>
 
-        {/* Link a login */}
-        <p className="text-center text-gray-800 text-sm mt-6 font-bold">
+        <p className="text-center text-[var(--foreground)] text-sm mt-4">
           ¿Ya tienes cuenta?{" "}
           <a
-            href="/login"
-            className="text-purple-600 font-bold hover:underline"
+            href="/auth/login"
+            className="text-[var(--brand)] font-semibold hover:underline"
           >
             Inicia sesión
           </a>
         </p>
+
       </div>
     </div>
   );

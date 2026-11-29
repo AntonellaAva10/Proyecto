@@ -1,0 +1,73 @@
+<mjml>
+  <mj-body>
+    <mj-section></mj-section>
+
+    <mj-section background-color="#f0f0f0">
+      <mj-column width="550px" padding="10px">
+        <mj-text
+          align="center"
+          color="#4C4C4C"
+          font-size="40px"
+          font-family="Helvetica Neue"
+          font-weight="bold"
+        >
+          <mj-image
+            src="./logo_witech_new.png"
+            alt="logo Witech"
+            width="100%"
+            padding="0px"
+          />
+        </mj-text>
+      </mj-column>
+
+      <mj-column width="550px">
+        <mj-divider
+          border-color="#505050"
+          border-width="2px"
+          padding="0px"
+        ></mj-divider>
+      </mj-column>
+
+      <mj-column width="550px">
+        <mj-text
+          align="center"
+          color="#505050"
+          font-size="18px"
+          font-family="Helvetica Neue"
+        >
+          <p>Usuario:</p>
+        </mj-text>
+
+        <mj-text
+          align="center"
+          color="#505050"
+          font-size="18px"
+          font-family="Helvetica Neue"
+          line-height="0"
+          font-weight="bold"
+        >
+          <p>{{ data.email }}</p>
+        </mj-text>
+        <mj-text
+          align="center"
+          color="#505050"
+          font-size="18px"
+          font-family="Helvetica Neue"
+        >
+          <p>Contraseña:</p>
+        </mj-text>
+
+        <mj-text
+          align="center"
+          color="#505050"
+          font-size="18px"
+          font-family="Helvetica Neue"
+          line-height="0"
+          font-weight="bold"
+        >
+          <p>{{ data.password }}</p>
+        </mj-text>
+      </mj-column>
+    </mj-section>
+  </mj-body>
+</mjml>

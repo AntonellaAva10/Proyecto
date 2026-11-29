@@ -1,5 +1,6 @@
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api";
 
+
 export async function getTecnicos(token) {
   const res = await fetch(`${API_URL}/tecnicos`, {
     headers: {
@@ -71,6 +72,22 @@ export async function editarTecnico(id, datos, token) {
 export async function getTecnicoById(id, token) {
   const res = await fetch(`${API_URL}/tecnicos/${id}`, {
     headers: { Authorization: `Bearer ${token}` },
+  });
+
+  if (!res.ok) {
+    const text = await res.text();
+    throw new Error(`Error ${res.status}: ${text}`);
+  }
+
+  return res.json();
+}
+
+// Obtener usuarios con rol técnico que todavía no tienen un registro
+export async function getUsuariosDisponibles(token) {
+  const res = await fetch(`${API_URL}/tecnicos/usuarios-disponibles`, {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
   });
 
   if (!res.ok) {

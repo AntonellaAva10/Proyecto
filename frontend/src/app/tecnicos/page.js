@@ -3,8 +3,9 @@
 import { useEffect, useState } from "react";
 import { getTecnicos, eliminarTecnico } from "@/lib/Tecnico";
 import { useRouter } from "next/navigation";
+import RutaProtegida from "@/app/components/rutasProtegidas";
 
-export default function ListadoTecnicos() {
+function ListadoTecnicosProtegidos() {
   const [tecnicos, setTecnicos] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -112,4 +113,18 @@ export default function ListadoTecnicos() {
       </div>
     </div>
   );
+}
+// Página protegida
+export default function ListadoTecnicos() {
+
+    return (
+
+        <RutaProtegida rol="admin">
+
+            <ListadoTecnicosProtegidos />
+
+        </RutaProtegida>
+
+    );
+
 }

@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { getServicios, eliminarServicio } from "@/lib/Servicio";
 import { useRouter } from "next/navigation";
+ // import RutaProtegida from "@/app/components/rutasProtegidas";
 
 export default function ListadoServicios() {
   const [servicios, setServicios] = useState([]);

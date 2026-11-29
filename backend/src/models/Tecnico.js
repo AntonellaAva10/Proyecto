@@ -1,5 +1,6 @@
 const { DataTypes, Model } = require("sequelize");
 const { con_sequelize } = require("../database/db");
+const Usuario = require("./Usuario");
 
 class Tecnico extends Model {}
 
@@ -9,6 +10,16 @@ Tecnico.init(
       type: DataTypes.INTEGER,
       primaryKey: true,
       autoIncrement: true,
+    },
+    usuario_id: {
+      type: DataTypes.INTEGER,
+      allowNull: false,
+      references: {
+        model: Usuario,
+        key: "id_usuario",
+      },
+      onUpdate: "CASCADE",
+      onDelete: "RESTRICT",
     },
     nombre: {
       type: DataTypes.STRING(100),
@@ -27,7 +38,7 @@ Tecnico.init(
       allowNull: false,
     },
     telefono: {
-      type: DataTypes.INTEGER,
+      type: DataTypes.INTEGER(20),
       allowNull: false,
     },
     activo: {
@@ -42,5 +53,9 @@ Tecnico.init(
     timestamps: false,
   }
 );
+
+Tecnico.belongsTo(Usuario, { foreignKey: "usuario_id", as: "usuario", });
+
+Usuario.hasOne(Tecnico, { foreignKey: "usuario_id", as: "tecnico", });
 
 module.exports = Tecnico;
