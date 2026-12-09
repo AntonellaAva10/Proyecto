@@ -1,5 +1,6 @@
 const { DataTypes, Model } = require("sequelize");
 const { con_sequelize } = require("../database/db");
+const Usuario = require("./Usuario.js");
 
 class Cliente extends Model {}
 
@@ -10,6 +11,17 @@ Cliente.init(
       primaryKey: true,
       autoIncrement: true,
     },
+    usuario_id: {
+      type: DataTypes.INTEGER,
+      allowNull: true,
+      unique: true,
+      references: {
+        model: Usuario,
+        key: "id_usuario",
+      },
+      onUpdate: "CASCADE",
+      onDelete: "SET NULL",
+},
     razon_social: {
       type: DataTypes.STRING(100),
       allowNull: false,
@@ -23,7 +35,7 @@ Cliente.init(
       allowNull: false,
     },
     cuit: {
-      type: DataTypes.INTEGER,
+      type: DataTypes.STRING(11),
       allowNull: false,
     },
     situacion_fiscal: {
@@ -52,5 +64,8 @@ Cliente.init(
     timestamps: false,
   }
 );
+
+Cliente.belongsTo(Usuario, { foreignKey: "usuario_id", as: "usuario" });
+Usuario.hasOne(Cliente, { foreignKey: "usuario_id", as: "cliente" });
 
 module.exports = Cliente;

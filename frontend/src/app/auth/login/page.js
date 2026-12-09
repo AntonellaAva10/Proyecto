@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useContext } from "react";
@@ -20,25 +21,19 @@ export default function Page() {
     try {
       const data = await login(email, password);
 
-      // Convertir el ID del rol en su nombre
-      const roles = {
-        1: "cliente",
-        2: "tecnico",
-        3: "admin",
-      };
-
+      // Tomar los datos directamente del backend
       const usuario = {
+        id_usuario: data.id_usuario,
         nombre: data.nombre,
         email: data.email,
         rol_id: data.rol_id,
-        rol: roles[data.rol_id],
+        rol: data.rol,
+        permisos: data.permisos,
       };
 
       // Verificar respuesta
       if (!data.token || !usuario.rol) {
-        throw new Error(
-          "Token o rol inválido"
-        );
+        throw new Error("Token o rol inválido");
       }
 
       // Guardar sesión

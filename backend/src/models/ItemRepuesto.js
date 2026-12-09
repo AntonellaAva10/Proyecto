@@ -58,11 +58,6 @@ ItemRepuesto.init(
         onUpdate: "CASCADE",
         onDelete: "CASCADE",
     },
-    fecha_actualizacion: {
-      type: DataTypes.DATE,
-      allowNull: false,
-      defaultValue: DataTypes.NOW,
-    },
     activo: {
       type: DataTypes.INTEGER,
       defaultValue: 0,

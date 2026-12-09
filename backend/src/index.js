@@ -3,6 +3,10 @@ require("dotenv").config();
 const { con_sequelize, ensureDatabase } = require("./database/db");
 const router = require("./routes/route");
 const cors = require("cors");
+require("./models/Repuesto");
+require("./models/ItemRepuesto");
+require("./models/StockLocation");
+require("./models/StockQuant");
 
 const app = express();
 app.use(cors());

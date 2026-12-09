@@ -2,35 +2,46 @@ const jwt = require("jsonwebtoken");
 
 const userMiddleware = (req, res, next) => {
   try {
-    let token = req.header("authorization");
-    if (token) {
-      token = token.split(" ")[1];
+    const authorization = req.headers.authorization;
 
-      jwt.verify(token, process.env.APP_JWT_SECRET_USER, (error, user) => {
-        if (error) return res.sendStatus(403);
-        req.user = user;
-        next();
+    if (!authorization || !authorization.startsWith("Bearer ")) {
+      return res.status(401).json({
+        mensaje: "Token de autenticación requerido"
       });
-    } else {
-      res.sendStatus(403);
     }
+
+    const token = authorization.split(" ")[1];
+
+    jwt.verify(
+      token,
+      process.env.APP_JWT_SECRET_USER,
+      (error, decoded) => {
+        if (error) {
+          return res.status(403).json({
+            mensaje: "Token inválido o expirado"
+          });
+        }
+
+        // Guardar información del usuario autenticado
+        req.user = decoded;
+
+        // Crear contexto para permisos y alcances
+        req.context = {
+          id_usuario: decoded.id_usuario,
+          rol_id: decoded.rol_id
+        };
+
+        return next();
+      }
+    );
+
   } catch (error) {
-    console.log(error);
-    res.sendStatus(409);
+    console.error("Error en autenticación:", error);
+
+    return res.status(500).json({
+      mensaje: "Error interno de autenticación"
+    });
   }
 };
-/*
-const authMiddleware = (req, res, next) => {
-  try {
-    let allowedRoles = ["admin", "tecnico", "usuario"];
-    if (!allowedRoles.includes(req.user.rol_id)) {
-      return res.status(403).json({ mensaje: "Acceso denegado" });
-    }
-    next();
-  } catch (error) {
-    console.log(error);
-    res.sendStatus(409);
-  }
-};
-*/
+
 module.exports = userMiddleware;

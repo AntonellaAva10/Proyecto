@@ -12,7 +12,7 @@ Modelo.init(
     },
     nombre: {
       type: DataTypes.STRING(100),
-      Unique: true,
+      unique: true,
       allowNull: false,
     },
     descripcion: {
