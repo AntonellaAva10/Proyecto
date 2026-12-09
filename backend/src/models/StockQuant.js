@@ -1,3 +1,4 @@
+
 const { DataTypes, Model } = require("sequelize");
 const { con_sequelize } = require("../database/db");
 const Repuesto = require("./Repuesto.js");
@@ -15,50 +16,35 @@ StockQuant.init(
     repuesto_id: {
       type: DataTypes.INTEGER,
       allowNull: false,
-        references: {
-            model: Repuesto,
-            key: "id_repuesto",
-        },
+      references: {
+        model: Repuesto,
+        key: "id_repuesto",
+      },
     },
     location_id: {
       type: DataTypes.INTEGER,
       allowNull: false,
-        references: {
-            model: Location,
-            key: "id_location",
-        },
+      references: {
+        model: Location,
+        key: "id_location",
+      },
     },
-    nombre: {
-      type: DataTypes.STRING(100),
-      allowNull: false,
-    },
-    marca: {
-      type: DataTypes.STRING(100),
-      allowNull: false,
-    },
-    modelo: {
-      type: DataTypes.STRING(100),
-      allowNull: false,
-    },
-    origen: {
-      type: DataTypes.STRING(100),
-      allowNull: false,
-    },
-    estado: {
-      type: DataTypes.STRING(100),
-      allowNull: false,
-    },
-    status: {
-      type: DataTypes.STRING(100),
-      allowNull: false,
-    },
-    precio: {
+    quantity: {
       type: DataTypes.INTEGER,
       allowNull: false,
+      defaultValue: 0,
+      validate: {
+        min: 0,
+        isInt: true,
+      },
     },
-    precio_venta: {
-      type: DataTypes.INTEGER,
+    lote: {
+      type: DataTypes.STRING(100),
       allowNull: false,
+    },
+    descripcion: {
+      type: DataTypes.STRING(100),
+      allowNull: true,
     },
     fecha_creacion: {
       type: DataTypes.DATE,
@@ -83,10 +69,26 @@ StockQuant.init(
   }
 );
 
-StockQuant.belongsTo(Repuesto, { foreignKey: "repuesto_id", as: "repuesto" });
-Repuesto.hasMany(StockQuant, { foreignKey: "repuesto_id", as: "stock_quants" });
+// Relación con Repuesto
+StockQuant.belongsTo(Repuesto, {
+  foreignKey: "repuesto_id",
+  as: "repuesto",
+});
 
-StockQuant.belongsTo(Location, { foreignKey: "location_id", as: "location" });
-Location.hasMany(StockQuant, { foreignKey: "location_id", as: "locations" });
+Repuesto.hasMany(StockQuant, {
+  foreignKey: "repuesto_id",
+  as: "stock_quants",
+});
+
+// Relación con StockLocation
+StockQuant.belongsTo(Location, {
+  foreignKey: "location_id",
+  as: "location",
+});
+
+Location.hasMany(StockQuant, {
+  foreignKey: "location_id",
+  as: "stock_quants",
+});
 
 module.exports = StockQuant;

@@ -2,33 +2,60 @@ const UsuarioController = {};
 const Usuario = require("../models/Usuario.js");
 const Permiso = require("../models/Permiso.js");
 const Modelo = require("../models/Modelo.js");
+const Rol = require("../models/Rol.js");
 const jwt = require("jsonwebtoken");
 const { Op } = require("sequelize");
 
+
 UsuarioController.register = async (req, res) => {
   try {
-    const { nombre, email, password } = req.body;
-    if (!nombre || !email || !password) {
+    const { nombre, email, password, rol_id } = req.body;
+
+    if (!nombre || !email || !password || !rol_id) {
       return res.status(400).json({
-        mensaje: "nombre, email, password son obligatorios",
+        mensaje: "nombre, email, password y rol_id son obligatorios",
       });
     }
-    const user = new Usuario(req.body);
-    await user.save();
-    if (user) {
-      res.status(200).json(user);
-    } else {
-      res.status(204);
-    }
-  } catch (error) {
-    console.log("error: " + error);
-    if (error.name === "SequelizeUniqueConstraintError") {
-      return res.status(409).json({ mensaje: "El usuario ya existe" });
+
+    // Verificar que el rol exista
+    const rol = await Rol.findByPk(rol_id);
+
+    if (!rol) {
+      return res.status(400).json({
+        mensaje: "El rol seleccionado no existe",
+      });
     }
 
-    res.status(500).json({ mensaje: "Error interno del servidor" });
+    // Crear usuario con el rol recibido
+    const user = await Usuario.create({
+      nombre,
+      email,
+      password,
+      rol_id: rol.id_rol,
+    });
+
+    const { password: _omitida, ...datos } = user.toJSON();
+
+    return res.status(200).json({
+      mensaje: "Usuario registrado correctamente",
+      usuario: datos,
+    });
+
+  } catch (error) {
+    console.log("error:", error);
+
+    if (error.name === "SequelizeUniqueConstraintError") {
+      return res.status(409).json({
+        mensaje: "El usuario ya existe",
+      });
+    }
+
+    return res.status(500).json({
+      mensaje: "Error interno del servidor",
+    });
   }
 };
+
 
 UsuarioController.login = async (req, res) => {
   try {
@@ -43,6 +70,7 @@ UsuarioController.login = async (req, res) => {
 
     const user = await Usuario.findOne({
       where: {
+        activo: 0, 
         [Op.or]: [{ email: identificador }, { nombre: identificador }],
       },
     });
@@ -52,13 +80,26 @@ UsuarioController.login = async (req, res) => {
     if (password !== user.password) {
       return res.status(401).json({ mensaje: "Contraseña incorrecta" });
     }
-    console.log("Usuario logueado: ", user);
 
-    const payload = { nombre: user.nombre, email: user.email, rol_id: user.rol_id };
+    const rol = await Rol.findByPk(user.rol_id);
+    const permisos = await armarPermiso(user.rol_id);
+
+    const payload = {
+      id_usuario: user.id_usuario,
+      nombre: user.nombre,
+      email: user.email,
+      rol_id: user.rol_id,
+    };
     const token = jwt.sign(payload, process.env.APP_JWT_SECRET_USER, {
       expiresIn: "8h",
     });
-    res.status(200).json({ ...payload, token });
+
+    res.status(200).json({
+      ...payload,
+      rol: rol.nombre.toLowerCase(),
+      permisos,
+      token,
+    });
   } catch (error) {
     console.log(error);
     res.status(409).json({ mensaje: "Error interno del servidor" });

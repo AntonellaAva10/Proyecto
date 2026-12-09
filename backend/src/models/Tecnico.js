@@ -38,7 +38,7 @@ Tecnico.init(
       allowNull: false,
     },
     telefono: {
-      type: DataTypes.INTEGER(20),
+      type: DataTypes.STRING(20),
       allowNull: false,
     },
     activo: {

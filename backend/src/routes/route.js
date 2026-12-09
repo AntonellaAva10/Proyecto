@@ -1,6 +1,7 @@
 const express = require("express");
 const router = express.Router();
 const userMiddleware = require("../middlewares/usarMiddleware.js");
+const { tienePermiso, aplicarAlcance } = require("../middlewares/permisos.js");
 const authController = require("../controllers/authController.js");
 const ClienteController = require("../controllers/ClienteController.js");
 const FacturaController = require("../controllers/FacturaController.js");
@@ -11,86 +12,108 @@ const ServicioController = require("../controllers/ServicioController.js");
 const TecnicoController = require("../controllers/TecnicoController.js");
 const UsuarioController = require("../controllers/UsuarioController.js");
 const VentaController = require("../controllers/VentaController.js");
+const StockQuantController = require("../controllers/StockQuantController.js");
+const RepuestoController = require("../controllers/RepuestoController.js");
+const StockLocationController = require("../controllers/StockLocationController.js");
+const ItemRepuestoController = require("../controllers/ItemRepuestoController.js");
 
 // Clientes
-router.get("/clientes", userMiddleware, ClienteController.getClientes);
-router.post("/clientes", userMiddleware, ClienteController.createCliente);
-router.delete("/clientes/:id", ClienteController.deleteCliente);
-router.get("/clientes/:id", userMiddleware, ClienteController.getClientesById);
-router.put("/clientes/:id", userMiddleware, ClienteController.updateCliente);
-// Maquinas
-router.get("/maquinas", userMiddleware, MaquinaController.getMaquinas);
-router.post("/maquinas", userMiddleware, MaquinaController.createMaquinas);
-router.delete("/maquinas/:id", MaquinaController.deleteMaquina);
-router.get("/maquinas/:id", userMiddleware, MaquinaController.getMaquinaById);
-router.put("/maquinas/:id", userMiddleware, MaquinaController.updateMaquina);
-//* Tecnicos *
+router.get("/clientes", userMiddleware, tienePermiso("clientes", "ver"), ClienteController.getClientes);
+router.post("/clientes", userMiddleware, tienePermiso("clientes", "crear"), ClienteController.createCliente);
+router.get("/clientes/:id", userMiddleware, tienePermiso("clientes", "ver"), ClienteController.getClientesById);
+router.put("/clientes/:id", userMiddleware, tienePermiso("clientes", "modificar"), ClienteController.updateCliente);
+router.delete("/clientes/:id", userMiddleware, tienePermiso("clientes", "eliminar"), ClienteController.deleteCliente);
 
-// Primero las rutas específicas
-router.get(
-  "/tecnicos/usuarios-disponibles",
-  TecnicoController.getUsuariosDisponibles
-);
+// Máquinas
+router.get("/maquinas", userMiddleware, tienePermiso("maquinas", "ver"), aplicarAlcance("maquinas"), MaquinaController.getMaquinas);
+router.get("/maquinas/:id", userMiddleware, tienePermiso("maquinas", "ver"), aplicarAlcance("maquinas"), MaquinaController.getMaquinaById);
+router.post("/maquinas", userMiddleware, tienePermiso("maquinas", "crear"), MaquinaController.createMaquinas);
+router.put("/maquinas/:id", userMiddleware, tienePermiso("maquinas", "modificar"), aplicarAlcance("maquinas"), MaquinaController.updateMaquina);
+router.delete("/maquinas/:id", userMiddleware, tienePermiso("maquinas", "eliminar"), aplicarAlcance("maquinas"), MaquinaController.deleteMaquina);
 
-// Después las rutas generales
-router.get("/tecnicos", TecnicoController.getTecnicos);
-router.get("/tecnicos/:id", TecnicoController.getTecnicoById);
-router.post("/tecnicos", TecnicoController.createTecnico);
-router.put("/tecnicos/:id", TecnicoController.updateTecnico);
-router.delete("/tecnicos/:id", TecnicoController.deleteTecnico);
+// Técnicos (la ruta específica va antes que /:id)
+router.get("/tecnicos/usuarios-disponibles", userMiddleware, tienePermiso("tecnicos", "ver"), TecnicoController.getUsuariosDisponibles);
+router.get("/tecnicos", userMiddleware, tienePermiso("tecnicos", "ver"), TecnicoController.getTecnicos);
+router.get("/tecnicos/:id", userMiddleware, tienePermiso("tecnicos", "ver"), TecnicoController.getTecnicoById);
+router.post("/tecnicos", userMiddleware, tienePermiso("tecnicos", "crear"), TecnicoController.createTecnico);
+router.put("/tecnicos/:id", userMiddleware, tienePermiso("tecnicos", "modificar"), TecnicoController.updateTecnico);
+router.delete("/tecnicos/:id", userMiddleware, tienePermiso("tecnicos", "eliminar"), TecnicoController.deleteTecnico);
+
 // Presupuestos
-router.get("/presupuestos", PresupuestoController.getPresupuestos);
-router.get("/presupuestos/:id", PresupuestoController.getPresupuestoById);
-router.post("/presupuestos", PresupuestoController.createPresupuesto);
-router.put("/presupuestos/:id", PresupuestoController.updatePresupuesto);
-router.delete("/presupuestos/:id", PresupuestoController.deletePresupuesto);
-// Servicios
-router.get("/servicios", ServicioController.getServicios);
-router.get("/servicios/:id", ServicioController.getServicioById);
-router.post("/servicios", ServicioController.createServicio);
-router.put("/servicios/:id", ServicioController.updateServicio);
-router.delete("/servicios/:id", ServicioController.deleteServicio);
-// Informe
-router.get("/informes", InformeController.getInformes);
-router.get("/informes/:id", InformeController.getInformeById);
-router.post("/informes", InformeController.createInforme);
-router.put("/informes/:id", InformeController.updateInforme);
-router.delete("/informes/:id", InformeController.deleteInforme);
-//Usuario
-router.get("/usuarios", UsuarioController.getUsuarios);
-router.get("/usuarios/:id", UsuarioController.getUsuarioById);
-router.post("/usuario/register", UsuarioController.register);
-router.put("/usuarios/:id", UsuarioController.updateUsuario);
-router.post("/usuario/login", UsuarioController.login);
-//Venta de repuesto
-router.get("/ventas", VentaController.getVentas);
-router.get("/ventas/:id", VentaController.getVentaById);
-router.post("/ventas", VentaController.createVenta);
-router.put("/ventas/:id", VentaController.updateVenta);
-router.delete("/ventas/:id", VentaController.deleteVenta);
-//Facturas
-//* Facturas *
-router.get("/facturas", userMiddleware, FacturaController.getFacturas);
-router.get("/facturas/:id", userMiddleware, FacturaController.getFacturaById);
-router.post("/facturas", userMiddleware, FacturaController.createFactura);
-router.put("/facturas/:id", userMiddleware, FacturaController.updateFactura);
-router.delete("/facturas/:id", userMiddleware, FacturaController.deleteFactura);
+router.get("/presupuestos", userMiddleware, tienePermiso("presupuestos", "ver"), PresupuestoController.getPresupuestos);
+router.get("/presupuestos/:id", userMiddleware, tienePermiso("presupuestos", "ver"), PresupuestoController.getPresupuestoById);
+router.post("/presupuestos", userMiddleware, tienePermiso("presupuestos", "crear"), PresupuestoController.createPresupuesto);
+router.put("/presupuestos/:id", userMiddleware, tienePermiso("presupuestos", "modificar"), PresupuestoController.updatePresupuesto);
+router.delete("/presupuestos/:id", userMiddleware, tienePermiso("presupuestos", "eliminar"), PresupuestoController.deletePresupuesto);
 
-//prueba de endpoint para obtener permisos
+// Servicios
+router.get("/servicios", userMiddleware, tienePermiso("servicios", "ver"), aplicarAlcance("servicios"), ServicioController.getServicios);
+router.get("/servicios/:id", userMiddleware, tienePermiso("servicios", "ver"), aplicarAlcance("servicios"), ServicioController.getServicioById);
+router.post("/servicios", userMiddleware, tienePermiso("servicios", "crear"), ServicioController.createServicio);
+router.put("/servicios/:id", userMiddleware, tienePermiso("servicios", "modificar"), aplicarAlcance("servicios"), ServicioController.updateServicio);
+router.delete("/servicios/:id", userMiddleware, tienePermiso("servicios", "eliminar"), aplicarAlcance("servicios"), ServicioController.deleteServicio);
+
+// Informes
+router.get("/informes", userMiddleware, tienePermiso("informes", "ver"), aplicarAlcance("informes"), InformeController.getInformes);
+router.get("/informes/:id", userMiddleware, tienePermiso("informes", "ver"), aplicarAlcance("informes"), InformeController.getInformeById);
+router.post("/informes", userMiddleware, tienePermiso("informes", "crear"), InformeController.createInforme);
+router.put("/informes/:id", userMiddleware, tienePermiso("informes", "modificar"), aplicarAlcance("informes"), InformeController.updateInforme);
+router.delete("/informes/:id", userMiddleware, tienePermiso("informes", "eliminar"), aplicarAlcance("informes"), InformeController.deleteInforme);
+
+// Usuarios
+router.post("/usuario/register", UsuarioController.register);
+router.post("/usuario/login", UsuarioController.login);
+router.get("/usuarios", userMiddleware, tienePermiso("usuarios", "ver"), UsuarioController.getUsuarios);
+router.get("/usuarios/:id", userMiddleware, tienePermiso("usuarios", "ver"), UsuarioController.getUsuarioById);
+router.put("/usuarios/:id", userMiddleware, tienePermiso("usuarios", "modificar"), UsuarioController.updateUsuario);
+// Cambiar la contraseña: solo con token; el controlador tiene que comprobar que sea la propia (o admin)
+router.put("/usuarios/:id/password", userMiddleware, UsuarioController.updatePassword);
+
+// Permisos del usuario logueado (para refrescar el front sin volver a iniciar sesión)
 router.get("/permisos", userMiddleware, UsuarioController.obtenerPermisos);
 
-//prueba de endpoint para actualizar contraseña
-router.put("/usuarios/:id/password", UsuarioController.updatePassword);
+// Venta de repuestos
+router.get("/ventas", userMiddleware, tienePermiso("ventas", "ver"), VentaController.getVentas);
+router.get("/ventas/:id", userMiddleware, tienePermiso("ventas", "ver"), VentaController.getVentaById);
+router.post("/ventas", userMiddleware, tienePermiso("ventas", "crear"), VentaController.createVenta);
+router.put("/ventas/:id", userMiddleware, tienePermiso("ventas", "modificar"), VentaController.updateVenta);
+router.delete("/ventas/:id", userMiddleware, tienePermiso("ventas", "eliminar"), VentaController.deleteVenta);
 
-//prueba de endpoint para obtener usuario por id
-router.get("/usuarios/:id", userMiddleware, UsuarioController.getUsuarioById);
+// Facturas
+router.get("/facturas", userMiddleware, tienePermiso("facturas", "ver"), FacturaController.getFacturas);
+router.get("/facturas/:id", userMiddleware, tienePermiso("facturas", "ver"), FacturaController.getFacturaById);
+router.post("/facturas", userMiddleware, tienePermiso("facturas", "crear"), FacturaController.createFactura);
+router.put("/facturas/:id", userMiddleware, tienePermiso("facturas", "modificar"), FacturaController.updateFactura);
+router.delete("/facturas/:id", userMiddleware, tienePermiso("facturas", "eliminar"), FacturaController.deleteFactura);
 
-// prueba de endpoint para logear
+// Repuestos
+router.get("/repuestos", userMiddleware, tienePermiso("repuestos", "ver"), RepuestoController.getRepuestos);
+router.get("/repuestos/:id", userMiddleware, tienePermiso("repuestos", "ver"), RepuestoController.getRepuestoById);
+router.post("/repuestos", userMiddleware, tienePermiso("repuestos", "crear"), RepuestoController.createRepuesto);
+router.put("/repuestos/:id", userMiddleware, tienePermiso("repuestos", "modificar"), RepuestoController.updateRepuesto);
+router.delete("/repuestos/:id", userMiddleware, tienePermiso("repuestos", "eliminar"), RepuestoController.deleteRepuesto);
+
+// StockQuants
+router.get("/stockquants", userMiddleware, tienePermiso("stockquants", "ver"), StockQuantController.getStockQuants);
+router.get("/stockquants/:id", userMiddleware, tienePermiso("stockquants", "ver"), StockQuantController.getStockQuantById);
+router.post("/stockquants", userMiddleware, tienePermiso("stockquants", "crear"), StockQuantController.createStockQuant);
+router.put("/stockquants/:id", userMiddleware, tienePermiso("stockquants", "modificar"), StockQuantController.updateStockQuant);
+router.delete("/stockquants/:id", userMiddleware, tienePermiso("stockquants", "eliminar"), StockQuantController.deleteStockQuant);
+
+// StockLocations
+router.get("/stocklocations", userMiddleware, tienePermiso("stocklocations", "ver"), StockLocationController.getStockLocations);
+router.get("/stocklocations/:id", userMiddleware, tienePermiso("stocklocations", "ver"), StockLocationController.getStockLocationById);
+router.post("/stocklocations", userMiddleware, tienePermiso("stocklocations", "crear"), StockLocationController.createStockLocation);
+router.put("/stocklocations/:id", userMiddleware, tienePermiso("stocklocations", "modificar"), StockLocationController.updateStockLocation);
+router.delete("/stocklocations/:id", userMiddleware, tienePermiso("stocklocations", "eliminar"), StockLocationController.deleteStockLocation);
+
+// ItemRepuestos
+router.get("/itemrepuestos", userMiddleware, tienePermiso("itemrepuestos", "ver"), ItemRepuestoController.getItemRepuestos);
+router.get("/itemrepuestos/:id", userMiddleware, tienePermiso("itemrepuestos", "ver"), ItemRepuestoController.getItemRepuestoById);
+router.post("/itemrepuestos", userMiddleware, tienePermiso("itemrepuestos", "crear"), ItemRepuestoController.createItemRepuesto);
+router.put("/itemrepuestos/:id", userMiddleware, tienePermiso("itemrepuestos", "modificar"), ItemRepuestoController.updateItemRepuesto);
+router.delete("/itemrepuestos/:id", userMiddleware, tienePermiso("itemrepuestos", "eliminar"), ItemRepuestoController.deleteItemRepuesto);
+
 router.post("/login", authController.login);
-
-// ruta protegida
-router.get("/clientes", userMiddleware, (req, res) => {
-  res.json({ mensaje: "Ruta protegida /clientes", usuario: req.user });
-});
 
 module.exports = router;

@@ -35,18 +35,27 @@ Permiso.init(
     ver: {
       type: DataTypes.BOOLEAN,
       allowNull: false,
+      defaultValue: false,
     },
     crear: {
       type: DataTypes.BOOLEAN,
       allowNull: false,
+      defaultValue: false,
     },
     modificar: {
       type: DataTypes.BOOLEAN,
       allowNull: false,
+      defaultValue: false,
     },
     eliminar: {
       type: DataTypes.BOOLEAN,
       allowNull: false,
+      defaultValue: false,
+    },
+    alcance: {
+      type: DataTypes.ENUM("todos", "propios"),
+      allowNull: false,
+      defaultValue: "todos",
     },
   },
   {
@@ -54,6 +63,13 @@ Permiso.init(
     modelName: "Permiso",
     tableName: "Permiso",
     timestamps: false,
+    indexes: [
+      {
+        unique: true,
+        name: "uq_permiso_rol_modelo",
+        fields: ["rol_id", "modelo_id"],
+      },
+    ],
   }
 );
 

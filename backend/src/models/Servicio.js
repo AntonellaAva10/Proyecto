@@ -78,11 +78,33 @@ Servicio.init(
   }
 );
 
+// Relación con Presupuesto
 Servicio.belongsTo(Presupuesto, {
   foreignKey: "presupuesto_id",
   as: "presupuesto",
 });
-Servicio.belongsTo(Maquina, { foreignKey: "maquina_id", as: "maquina" });
-Servicio.belongsTo(Tecnico, { foreignKey: "tecnico_asignado", as: "tecnico" });
+
+// Relación con Máquina
+Servicio.belongsTo(Maquina, {
+  foreignKey: "maquina_id",
+  as: "maquina",
+});
+
+Maquina.hasMany(Servicio, {
+  foreignKey: "maquina_id",
+  as: "servicios",
+});
+
+// Relación con Técnico
+Servicio.belongsTo(Tecnico, {
+  foreignKey: "tecnico_asignado",
+  as: "tecnico",
+});
+
+Tecnico.hasMany(Servicio, {
+  foreignKey: "tecnico_asignado",
+  as: "servicios",
+});
 
 module.exports = Servicio;
+

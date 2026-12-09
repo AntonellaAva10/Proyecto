@@ -27,7 +27,6 @@ export default function ListadoFacturas() {
             .finally(() => setLoading(false));
     }, []);
 
-   
     const handleEliminar = async (id) => {
         if (!confirm("¿Seguro que querés eliminar esta factura?")) {
             return;

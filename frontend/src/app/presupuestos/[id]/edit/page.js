@@ -102,14 +102,18 @@ export default function EditarPresupuestoPage() {
 
         <div>
           <label>Estado</label>
-          <input
-            type="text"
+          <select
             name="estado"
             className="border p-2 w-full"
             value={form.estado}
             onChange={handleChange}
             required
-          />
+          >
+            <option value="">Seleccionar estado</option>
+            <option value="Pendiente">Pendientes</option>
+            <option value="Finalizado">Finalizados</option>
+            <option value="Rechazado">Rechazados</option>
+          </select>
         </div>
 
         <div>
