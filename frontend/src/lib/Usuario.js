@@ -49,35 +49,22 @@ export async function updateUsuarios(token, id, datos) {
   }
 }
 
-export async function register(nombre, email, password, rol = "usuario") {
-  try {
-    const payload =
-      typeof nombre === "string" && typeof email === "string" && typeof password === "string"
-        ? { nombre, email, password, rol }
-        : { email: nombre, password: email, rol: "usuario" };
+export async function register(nombre, email) {
+  const res = await fetch(`${API_URL}/usuario/register`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ nombre, email }),
+  });
 
-    const res = await fetch(`${API_URL}/usuario/register`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
-    });
+  const data = await res.json();
 
-    if (!res.ok) {
-      let text;
-      try {
-        text = await res.text();
-      } catch {
-        text = "Error desconocido";
-      }
-      throw new Error(`Error ${res.status}: ${text}`);
-    }
-
-    const data = await res.json();
-    return data;
-  } catch (error) {
-    console.error("Error en registro:", error);
-    throw error;
+  if (!res.ok) {
+    throw new Error(data.mensaje || `Error ${res.status}`);
   }
+
+  return data;
 }
 
 export async function getUsuarios(token) {
@@ -98,3 +85,25 @@ export async function eliminarUsuario(token, id) {
   if (!res.ok) throw new Error(await res.text());
   return res.json();
 }
+
+export async function completarRegistro(token, datos) {
+  const res = await fetch(
+    `${API_URL}/usuario/completar-registro/${encodeURIComponent(token)}`,
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(datos),
+    }
+  );
+
+  const data = await res.json();
+
+  if (!res.ok) {
+    throw new Error(data.mensaje || `Error ${res.status}`);
+  }
+
+  return data;
+}
+

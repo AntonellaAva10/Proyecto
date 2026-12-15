@@ -21,7 +21,7 @@ Usuario.init(
     },
     password: {
       type: DataTypes.STRING(100),
-      allowNull: false,
+      allowNull: true,
     },
     rol_id: {
       type: DataTypes.INTEGER(100),

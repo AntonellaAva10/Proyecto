@@ -63,6 +63,11 @@ export default function LayoutInterno({ children }) {
       roles: ["admin"],
     },
     {
+      name: "Solicitar Presupuesto",
+      path: "/presupuestos/solicitar",
+      roles: ["cliente"],
+    },
+    {
       name: "Venta de Repuestos",
       path: "/ventas",
       roles: ["admin", "tecnico"],

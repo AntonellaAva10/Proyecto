@@ -1,33 +1,32 @@
-
 "use client";
 
 import { useState } from "react";
 import { register } from "@/lib/Usuario";
-import { useRouter } from "next/navigation";
 
 export default function Register() {
   const [nombre, setNombre] = useState("");
   const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
-  const router = useRouter();
+  const [cargando, setCargando] = useState(false);
 
   const handleRegistro = async (e) => {
     e.preventDefault();
     setError("");
     setSuccess("");
 
-    if (password !== confirmPassword) {
-      setError("Las contraseñas no coinciden");
-      return;
-    }
-
     try {
-      const data = await register(nombre, email, password);
-      setSuccess(data.mensaje);
-      setTimeout(() => router.push("/auth/login"), 2000);
+      setCargando(true);
+
+      const data = await register(nombre, email);
+
+      setSuccess(
+        data.mensaje ||
+          "Te enviamos un correo electrónico para completar tu registro. Revisá tu bandeja de entrada."
+      );
+
+      setNombre("");
+      setEmail("");
     } catch (err) {
       console.error(err);
 
@@ -36,6 +35,8 @@ export default function Register() {
       } else {
         setError(err.message || "Ocurrió un error al registrarse");
       }
+    } finally {
+      setCargando(false);
     }
   };
 
@@ -49,7 +50,7 @@ export default function Register() {
         </h1>
 
         <p className="text-center text-[var(--foreground)] mb-5">
-          Solicitar el alta
+          Solicitá el alta de tu cuenta
         </p>
 
         <form onSubmit={handleRegistro} className="space-y-3">
@@ -58,13 +59,15 @@ export default function Register() {
             <label className="block text-[var(--foreground)] font-medium mb-1">
               Nombre
             </label>
+
             <input
               type="text"
-              placeholder="Ingresa tu nombre"
+              placeholder="Ingresá tu nombre"
               value={nombre}
               onChange={(e) => setNombre(e.target.value)}
               required
-              className="w-full px-4 py-2 border border-[var(--border)] rounded-lg focus:ring-2 focus:ring-[var(--verde-medio)] focus:outline-none transition-all duration-200 placeholder-gray-400 text-[var(--foreground)]"
+              disabled={cargando || !!success}
+              className="w-full px-4 py-2 border border-[var(--border)] rounded-lg focus:ring-2 focus:ring-[var(--verde-medio)] focus:outline-none transition-all duration-200 placeholder-gray-400 text-[var(--foreground)] disabled:opacity-60"
             />
           </div>
 
@@ -72,41 +75,15 @@ export default function Register() {
             <label className="block text-[var(--foreground)] font-medium mb-1">
               Correo Electrónico
             </label>
+
             <input
               type="email"
-              placeholder="Ingresa tu correo"
+              placeholder="Ingresá tu correo"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
-              className="w-full px-4 py-2 border border-[var(--border)] rounded-lg focus:ring-2 focus:ring-[var(--verde-medio)] focus:outline-none transition-all duration-200 placeholder-gray-400 text-[var(--foreground)]"
-            />
-          </div>
-
-          <div>
-            <label className="block text-[var(--foreground)] font-medium mb-1">
-              Contraseña
-            </label>
-            <input
-              type="password"
-              placeholder="Ingresa tu contraseña"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-              className="w-full px-4 py-2 border border-[var(--border)] rounded-lg focus:ring-2 focus:ring-[var(--verde-medio)] focus:outline-none transition-all duration-200 placeholder-gray-400 text-[var(--foreground)]"
-            />
-          </div>
-
-          <div>
-            <label className="block text-[var(--foreground)] font-medium mb-1">
-              Confirmar Contraseña
-            </label>
-            <input
-              type="password"
-              placeholder="Confirma tu contraseña"
-              value={confirmPassword}
-              onChange={(e) => setConfirmPassword(e.target.value)}
-              required
-              className="w-full px-4 py-2 border border-[var(--border)] rounded-lg focus:ring-2 focus:ring-[var(--verde-medio)] focus:outline-none transition-all duration-200 placeholder-gray-400 text-[var(--foreground)]"
+              disabled={cargando || !!success}
+              className="w-full px-4 py-2 border border-[var(--border)] rounded-lg focus:ring-2 focus:ring-[var(--verde-medio)] focus:outline-none transition-all duration-200 placeholder-gray-400 text-[var(--foreground)] disabled:opacity-60"
             />
           </div>
 
@@ -117,27 +94,33 @@ export default function Register() {
           )}
 
           {success && (
-            <p className="text-green-600 text-sm">
-              {success}
-            </p>
+            <div className="bg-green-50 border border-green-200 rounded-lg p-3">
+              <p className="text-green-700 text-sm">
+                {success}
+              </p>
+              <p className="text-green-700 text-sm mt-2">
+                Si no encontrás el correo, revisá también la carpeta de spam.
+              </p>
+            </div>
           )}
 
           <button
             type="submit"
-            className="w-full bg-[var(--verde-oscuro)] text-white py-2 rounded-lg font-semibold hover:bg-[var(--primary-hover)] transition-colors duration-200 shadow-md"
+            disabled={cargando || !!success}
+            className="w-full bg-[var(--verde-oscuro)] text-white py-2 rounded-lg font-semibold hover:bg-[var(--primary-hover)] transition-colors duration-200 shadow-md disabled:opacity-60 disabled:cursor-not-allowed"
           >
-            Registrarse
+            {cargando ? "Enviando..." : success ? "Solicitud enviada" : "Registrarse"}
           </button>
 
         </form>
 
         <p className="text-center text-[var(--foreground)] text-sm mt-4">
-          ¿Ya tienes cuenta?{" "}
+          ¿Ya tenés cuenta?{" "}
           <a
             href="/auth/login"
             className="text-[var(--brand)] font-semibold hover:underline"
           >
-            Inicia sesión
+            Iniciá sesión
           </a>
         </p>
 

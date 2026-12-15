@@ -18,7 +18,7 @@ app.use(cors());
     await con_sequelize.authenticate();
     console.log("✅ Base de datos lista y conexión establecida");
 
-    await con_sequelize.sync({ alter: true });
+    await con_sequelize.sync();
     console.log("✅ Tablas sincronizadas");
 
     app.use(express.json());

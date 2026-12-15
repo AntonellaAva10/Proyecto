@@ -1,4 +1,3 @@
-
 const Rol = require("../models/Rol");
 const Modelo = require("../models/Modelo");
 const Permiso = require("../models/Permiso");
@@ -162,8 +161,38 @@ function aplicarAlcance(modelo) {
     };
 }
 
+// Middleware exclusivo para clientes
+function soloCliente() {
+    return async (req, res, next) => {
+        try {
+            const ctx = await cargarContext(req);
+
+            if (!ctx) {
+                return res.status(401).json({
+                    error: "Usuario no autenticado"
+                });
+            }
+
+            if (ctx.rol !== "cliente") {
+                return res.status(403).json({
+                    error: "Esta acción solamente está disponible para clientes"
+                });
+            }
+
+            return next();
+
+        } catch (error) {
+            console.error("Error al verificar el rol del cliente:", error);
+
+            return res.status(500).json({
+                error: "Error interno del servidor"
+            });
+        }
+    };
+}
 
 module.exports = {
     tienePermiso,
-    aplicarAlcance
+    aplicarAlcance,
+    soloCliente
 };

@@ -1,7 +1,7 @@
 const express = require("express");
 const router = express.Router();
 const userMiddleware = require("../middlewares/usarMiddleware.js");
-const { tienePermiso, aplicarAlcance } = require("../middlewares/permisos.js");
+const { tienePermiso, aplicarAlcance, soloCliente } = require("../middlewares/permisos.js");
 const authController = require("../controllers/authController.js");
 const ClienteController = require("../controllers/ClienteController.js");
 const FacturaController = require("../controllers/FacturaController.js");
@@ -45,6 +45,7 @@ router.get("/presupuestos/:id", userMiddleware, tienePermiso("presupuestos", "ve
 router.post("/presupuestos", userMiddleware, tienePermiso("presupuestos", "crear"), PresupuestoController.createPresupuesto);
 router.put("/presupuestos/:id", userMiddleware, tienePermiso("presupuestos", "modificar"), PresupuestoController.updatePresupuesto);
 router.delete("/presupuestos/:id", userMiddleware, tienePermiso("presupuestos", "eliminar"), PresupuestoController.deletePresupuesto);
+router.post("/presupuestos/solicitar", userMiddleware, soloCliente(), PresupuestoController.solicitarPresupuesto);
 
 // Servicios
 router.get("/servicios", userMiddleware, tienePermiso("servicios", "ver"), aplicarAlcance("servicios"), ServicioController.getServicios);
@@ -71,6 +72,8 @@ router.put("/usuarios/:id/password", userMiddleware, UsuarioController.updatePas
 
 // Permisos del usuario logueado (para refrescar el front sin volver a iniciar sesión)
 router.get("/permisos", userMiddleware, UsuarioController.obtenerPermisos);
+
+router.post( "/usuario/completar-registro/:token", UsuarioController.completarRegistro );
 
 // Venta de repuestos
 router.get("/ventas", userMiddleware, tienePermiso("ventas", "ver"), VentaController.getVentas);
@@ -113,7 +116,5 @@ router.get("/itemrepuestos/:id", userMiddleware, tienePermiso("itemrepuestos", "
 router.post("/itemrepuestos", userMiddleware, tienePermiso("itemrepuestos", "crear"), ItemRepuestoController.createItemRepuesto);
 router.put("/itemrepuestos/:id", userMiddleware, tienePermiso("itemrepuestos", "modificar"), ItemRepuestoController.updateItemRepuesto);
 router.delete("/itemrepuestos/:id", userMiddleware, tienePermiso("itemrepuestos", "eliminar"), ItemRepuestoController.deleteItemRepuesto);
-
-router.post("/login", authController.login);
 
 module.exports = router;
