@@ -1,6 +1,6 @@
 @urlocal = http://localhost:8000/api
 
-@token = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJub21icmUiOiJhZG1pbiIsImVtYWlsIjoiYWRtaW5AZXhhbXBsZS5jb20iLCJyb2xfaWQiOjMsImlhdCI6MTc5NTczMDQ5MywiZXhwIjoxNzk1NzU5MjkzfQ.MnAWHFxCBpNJ0j42rfPG3sqrLpoTZMZTUmIXWOW_L9I
+@token = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZF91c3VhcmlvIjo2LCJub21icmUiOiJhbnRvbmVsbGEiLCJlbWFpbCI6ImFudG9uZWxsYWF2YW56YXR0aTEwQGdtYWlsLmNvbSIsInJvbF9pZCI6MywiaWF0IjoxNzk2ODQ3NjEzLCJleHAiOjE3OTY4NzY0MTN9.LgXe5fwAKgcgoc1mDB0wT8_85TptbhupUrKUwBVaKn4
 
 ########
 
@@ -10,8 +10,8 @@ POST {{urlocal}}/usuario/login
 Content-Type: application/json
 
 {
-  "usuario": "antonellaavanzatti10@gmail.com",
-  "password": "anto123"
+  "usuario": "alejo@example.com",
+  "password": "alejo123"
 }
 
 
@@ -54,11 +54,24 @@ Accept: application/json
   "nombre": "antonella",
   "email": "antonellaavanzatti10@gmail.com",
   "password": "anto123",
-  "rol_id": 1
+  "rol_id": 3
 }
 
 
 ##########
+
+
+# @name login
+POST {{urlocal}}/usuario/login
+Content-Type: application/json
+
+{
+  "usuario": "antonellaavanzatti10@gmail.com",
+  "password": "anto123"
+}
+
+
+#######
 
 POST {{urlocal}}/usuario/login
 Content-Type: application/json
@@ -81,8 +94,30 @@ Accept: application/json
   "nombre": "admin",
   "email": "admin@example.com",
   "password": "admin123",
-  "rol_id": 3
+  "rol_id": 1,
+  "first-entry": 1
+}
+
+
+########## 
+
+POST {{urlocal}}/presupuestos/solicitar
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+    "maquina_id": 1,
+    "detalle": "Necesito un presupuesto para mantenimiento de la máquina"
 }
 
 
 ##########
+
+POST {{urlocal}}/usuario/completar-registro/{{token}}
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+    "nombre": "TechCompany",
+    "email": "antonellaavanzatti10@gmail.com"
+}

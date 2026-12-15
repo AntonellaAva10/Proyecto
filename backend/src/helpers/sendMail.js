@@ -1,62 +1,96 @@
-require('dotenv').config();
-const nodemailer = require('nodemailer');
-const handlebars = require('handlebars');
-const path = require('path');
-const fs = require('fs');
-const imagePath = path.join(__dirname, '../../public/images/logo_witech_new.png');
+require("dotenv").config();
 
-function sendMail(to, subject='Hola, bienvenido al sistema!', path, token, data,mailName) {
-    const readHTMLFile = function(path, callback) {
-        fs.readFile(__dirname + `/mail/${mailName}`, {encoding: 'utf-8'}, function (err, html) {
-            if (err) {
-                throw err;
-                callback(err);
-            }
-            else {
-                callback(null, html);
-            }
-        });
-    };
-    
-    const transporter = nodemailer.createTransport({
-        host: process.env.SMTP_HOST,
-        port: Number(process.env.SMTP_PORT),
-        secure: Number(process.env.SMTP_SECURE) === true,
-        auth: {
-            user: process.env.SMTP_USER,
-            pass: process.env.SMTP_PASSWORD
+const handlebars = require("handlebars");
+const mjml2html = require("mjml");
+const path = require("path");
+const fs = require("fs/promises");
+
+const { enviarCorreo } = require("../service/emailService");
+
+const imagePath = path.join(
+    __dirname,
+    "../public/logo_witech_new.png"
+);
+
+const sendMail = async ({
+    to,
+    subject,
+    mailName,
+    data = {},
+    proveedor = "zoho",
+}) => {
+    try {
+        if (!to || !subject || !mailName) {
+            throw new Error(
+                "Faltan datos obligatorios para enviar el correo"
+            );
         }
-    });
 
-    readHTMLFile(__dirname + `/mail/${mailName}`, function(err, html) {
-        const template = handlebars.compile(html);
-        const replacements = {
-            token: token,
-            data: data
-        };
-        const htmlToSend = template(replacements);
-        transporter.sendMail({
-            from: process.env.SMTP_FROM,
-            to: to,
-            // bcc: 'codigos@witech.ar',
-            subject: subject,
-            'h:Reply-To': 'pablo@witech.ar',
-            html: htmlToSend,
+        // Leer plantilla MJML
+        const templatePath = path.join(__dirname, mailName);
+        const source = await fs.readFile(templatePath, "utf-8");
+
+        // Procesar Handlebars
+        const template = handlebars.compile(source);
+        const mjmlContent = template(data);
+
+        console.log("Plantilla MJML procesada correctamente");
+
+        // Convertir MJML a HTML
+        const resultado = await mjml2html(mjmlContent, {
+            validationLevel: "soft",
+        });
+        console.log("Tipo de resultado MJML:", typeof resultado);
+        console.log("Resultado MJML:", {
+        html: typeof resultado?.html,
+        htmlLength: resultado?.html?.length,
+        errors: resultado?.errors,
+        keys: resultado ? Object.keys(resultado) : null,
+        });
+
+        console.log("HTML generado:", !!resultado.html);
+
+        if (!resultado || !resultado.html) {
+            throw new Error("MJML no generó HTML");
+        }
+
+        // Validar errores de MJML
+        const errors = resultado.errors || [];
+
+        if (errors.length > 0) {
+            console.error("Errores en la plantilla MJML:", errors);
+            throw new Error("La plantilla MJML contiene errores");
+        }
+
+        // Comprobar existencia del logo
+        await fs.access(imagePath);
+
+        // Enviar correo utilizando Gmail o Zoho
+        const info = await enviarCorreo(proveedor, {
+            to,
+            subject,
+            replyTo: process.env.SMTP_REPLY_TO,
+            html: resultado.html,
             attachments: [
                 {
-                    filename: 'logo_witech_new.png',
+                    filename: "logo_witech_new.png",
                     path: imagePath,
-                    cid: 'logo_witech_new'
-                }
-            ]
-        }, (err, info) => {
-            if (err) {
-                console.log(`Error: ${err}`);
-            }
+                    cid: "logo_witech_new",
+                },
+            ],
         });
-        
-    });
 
-}
+        console.log(
+            `Correo enviado correctamente mediante ${proveedor}:`,
+            info.messageId
+        );
 
-module.exports = sendMail
+        return info;
+
+    } catch (error) {
+        console.error("Error al enviar el correo:", error.message);
+        throw error;
+    }
+};
+
+module.exports = sendMail;

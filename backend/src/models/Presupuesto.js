@@ -1,6 +1,7 @@
 const { DataTypes, Model } = require("sequelize");
 const { con_sequelize } = require("../database/db");
 const Cliente = require("./Cliente.js");
+const Maquina = require("./Maquina.js");
 
 class Presupuesto extends Model {}
 
@@ -17,6 +18,16 @@ Presupuesto.init(
       references: {
         model: Cliente,
         key: "id_cliente",
+      },
+      onUpdate: "CASCADE",
+      onDelete: "CASCADE",
+    },
+    maquina_id: {
+      type: DataTypes.INTEGER,
+      allowNull: false,
+      references: {
+        model: Maquina,
+        key: "id_maquina",
       },
       onUpdate: "CASCADE",
       onDelete: "CASCADE",
@@ -63,5 +74,8 @@ Presupuesto.init(
 
 Presupuesto.belongsTo(Cliente, { foreignKey: "cliente_id", as: "cliente" });
 Cliente.hasMany(Presupuesto, { foreignKey: "cliente_id", as: "presupuestos" });
+
+Presupuesto.belongsTo(Maquina, { foreignKey: "maquina_id", as: "maquina" });
+Maquina.hasMany(Presupuesto, { foreignKey: "maquina_id", as: "presupuestos" });
 
 module.exports = Presupuesto;
