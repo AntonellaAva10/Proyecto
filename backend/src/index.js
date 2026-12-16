@@ -13,7 +13,9 @@ app.use(cors());
 
 (async () => {
   try {
-    await ensureDatabase();
+    if (process.env.NODE_ENV !== "production") {
+        await ensureDatabase();
+    }
 
     await con_sequelize.authenticate();
     console.log("✅ Base de datos lista y conexión establecida");
